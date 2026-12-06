@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import com.qualcomm.hardware.rev.Rev9AxisImuOrientationOnRobot;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -8,12 +8,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class MecanumDrive {
     private DcMotor LFMotor, LBMotor, RFMotor, RBMotor;
-    private IMU imu;
+    private GoBildaPinpointDriver odo;
 
     public void init(HardwareMap hwmap) {
+        odo = hwmap.get(GoBildaPinpointDriver.class, "Odo");
         LFMotor = hwmap.get(DcMotor.class, "LFMotor");
         LBMotor = hwmap.get(DcMotor.class, "LBMotor");
         RFMotor = hwmap.get(DcMotor.class, "RFMotor");
@@ -27,11 +30,12 @@ public class MecanumDrive {
         RFMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         RBMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        imu = hwmap.get(IMU.class, "imu");
-        RevHubOrientationOnRobot RevOrientation = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                RevHubOrientationOnRobot.UsbFacingDirection.DOWN);
-        imu.initialize(new IMU.Parameters(RevOrientation));
+        odo.setOffsets(-84, -168, DistanceUnit.MM); // é preciso pegar os offsets do odômetro
+        odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odo.resetPosAndIMU();
+        Pose2D startingPosition = new Pose2D(DistanceUnit.MM, -923.925, 1601.47, AngleUnit.RADIANS, 0); //offsets de novo.
+        odo.setPosition(startingPosition);
     }
 
     public void Drive(double forward, double strafe, double rotate) {
@@ -54,14 +58,29 @@ public class MecanumDrive {
     }
 
     public void DriveFieldRelative(double forward, double strafe, double rotate) {
-        double theta = Math.atan2( forward, strafe);
-        double r = Math.hypot(strafe, forward);
-        theta = AngleUnit.normalizeRadians(theta -
-                imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
 
-        double newforward = r * Math.sin(theta);
-        double newstrafe = r * Math.cos(theta);
+        Pose2D pos = odo.getPosition();
+        double heading = pos.getHeading(AngleUnit.RADIANS);
 
-        this.Drive(newforward, newstrafe, rotate);
+        double cosAngle = Math.cos((Math.PI / 2) - heading);
+        double sinAngle = Math.sin((Math.PI / 2) - heading);
+
+        double globalStrafe = -forward * sinAngle + strafe * cosAngle;
+        double globalForward = forward * cosAngle + strafe * sinAngle;
+
+        double[] newWheelSpeeds = new double[4];
+
+        newWheelSpeeds[0] = globalForward + globalStrafe + rotate;
+        newWheelSpeeds[1] = globalForward - globalStrafe - rotate;
+        newWheelSpeeds[2] = globalForward - globalStrafe + rotate;
+        newWheelSpeeds[3] = globalForward + globalStrafe - rotate;
+
+        LFMotor.setPower(newWheelSpeeds[0]);
+        RFMotor.setPower(newWheelSpeeds[1]);
+        LBMotor.setPower(newWheelSpeeds[2]);
+        RBMotor.setPower(newWheelSpeeds[3]);
+
+
+        odo.update();
     }
 }

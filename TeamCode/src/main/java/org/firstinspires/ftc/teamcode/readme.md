@@ -26,10 +26,11 @@ Agora, está o passo a passo de como calibrar as coisas que todo robô precisa:
     1.2 Após isso, comece pelo setup Mecanum
     1.3 E por fim, coloque o arquivo gerado MecanumConfig no Constants.java
     1.4 continue com as outras calibragens, seguindo processo parecidos
+    1.5 com o autotuner do pedropathing, é possível pegar automaticamente os offsets da odometria.
 2. Limelight
     2.1 Abra http://limelight.local:5801
     2.2 configure as pipelines(0 Apriltag, 1 elemento azul 2 elemento vermelho)
 3. PID
     3.1 Dependendo do mecanismo, utilize os tuners necessários.
-4. IMU
-    4.1 Na classe mecanumDrive, informe a orientação do Control Hub
+4. Odometria
+    4.1 Na classe mecanumDrive, é necessário configurar a odometria e offsets (use o autotune).
