@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode.teleOps;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.Ramp;
+import org.firstinspires.ftc.teamcode.mechanisms.ShooterTable;
 import org.firstinspires.ftc.teamcode.mechanisms.Flywheel;
 import org.firstinspires.ftc.teamcode.mechanisms.Limelight;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrive;
@@ -14,7 +16,10 @@ public class TeleOpMain extends OpMode {
     Limelight limelight;
     MecanumDrive drive;
     Flywheel flywheel;
+    Intake intake;
+    Ramp ramp;
     boolean fieldRelative = false;
+    boolean shooterOn = false;
 
     @Override
     public void init() {
@@ -26,14 +31,20 @@ public class TeleOpMain extends OpMode {
 
         flywheel = new Flywheel();
         flywheel.init(hardwareMap);
+
+        intake = new Intake();
+        intake.init(hardwareMap);
+
+        ramp = new Ramp();
+        ramp.init(hardwareMap);
     }
 
     @Override
     public void loop() {
+        //Drivetrain
         forward = -gamepad1.left_stick_y;
         strafe = gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
-        drive.Drive(forward, strafe, rotate);
 
         if (gamepad1.dpadDownWasPressed()) {
             fieldRelative = !fieldRelative;
@@ -44,9 +55,26 @@ public class TeleOpMain extends OpMode {
         } else {
             drive.Drive(forward, strafe, rotate);
         }
+        //Shooter
+        double distance = limelight.getDistance();
+        double rpm = ShooterTable.rpmForDistance(distance);
 
-        telemetry.addData("Modo de direção",
-                fieldRelative ? "Field-Centric" : "Robot-Centric");
+        if (gamepad1.rightBumperWasPressed()) {
+            shooterOn = !shooterOn;
+        }
+
+        if (shooterOn) {
+            flywheel.setMotorRPM(rpm);
+        } else {
+            flywheel.stopMotors();
+        }
+
+
+        telemetry.addData("Modo de direção", fieldRelative ? "Field-Centric" : "Robot-Centric");
+        telemetry.addData("corrente flywheel1", flywheel.m1.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente flywheel2", flywheel.m2.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Distância (m)", "%.2f", distance);
+        telemetry.addData("RPM alvo / atual", "%.0f / %.0f", shooterOn ? rpm : 0, flywheel.getRPM());
         telemetry.update();
     }
 }

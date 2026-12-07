@@ -30,6 +30,7 @@ Agora, está o passo a passo de como calibrar as coisas que todo robô precisa:
 2. Limelight
     2.1 Abra http://limelight.local:5801
     2.2 configure as pipelines(0 Apriltag, 1 elemento azul 2 elemento vermelho)
+    3.3 configure também a ShooterTable com distância relativa a rpm
 3. PID
     3.1 Dependendo do mecanismo, utilize os tuners necessários.
 4. Odometria
