@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Ramp;
+import org.firstinspires.ftc.teamcode.mechanisms.RampS;
 import org.firstinspires.ftc.teamcode.mechanisms.ShooterTable;
 import org.firstinspires.ftc.teamcode.mechanisms.Flywheel;
 import org.firstinspires.ftc.teamcode.mechanisms.Limelight;
@@ -18,6 +19,7 @@ public class TeleOpMain extends OpMode {
     Flywheel flywheel;
     Intake intake;
     Ramp ramp;
+    RampS ramps;
     boolean fieldRelative = false;
     boolean shooterOn = false;
 
@@ -37,6 +39,9 @@ public class TeleOpMain extends OpMode {
 
         ramp = new Ramp();
         ramp.init(hardwareMap);
+
+        ramps = new RampS();
+        ramps.init(hardwareMap);
     }
 
     @Override
@@ -58,16 +63,37 @@ public class TeleOpMain extends OpMode {
         //Shooter
         double distance = limelight.getDistance();
         double rpm = ShooterTable.rpmForDistance(distance);
-
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad1.rightTriggerWasPressed()) {
             shooterOn = !shooterOn;
         }
-
         if (shooterOn) {
             flywheel.setMotorRPM(rpm);
         } else {
             flywheel.stopMotors();
         }
+        //Intake
+        if (gamepad1.a) {
+            intake.setMotorPower(0.6);
+        } else if (gamepad1.b) {
+            intake.setMotorPower(-0.6);
+        } else {
+            intake.stopMotor();
+        }
+        //Ramp
+        if (gamepad1.right_stick_button) {
+            ramp.setMotorPower(0.6);
+        } else if (gamepad1.left_stick_button) {
+            ramp.setMotorPower(-0.6);
+        } else {
+            ramp.stopMotor();
+        }
+        //RampS
+        if (gamepad1.dpadLeftWasPressed()) {
+            ramps.setPower(0.3);
+        } else if (gamepad1.dpadRightWasPressed()) {
+            ramps.setPower(0.6);
+        }
+
 
 
         telemetry.addData("Modo de direção", fieldRelative ? "Field-Centric" : "Robot-Centric");
