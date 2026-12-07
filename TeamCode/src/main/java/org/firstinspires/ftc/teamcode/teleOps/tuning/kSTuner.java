@@ -5,10 +5,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.Flywheel;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 
 @TeleOp
 public class kSTuner extends OpMode {
     Flywheel flywheel = new Flywheel();
+    Intake intake = new Intake();
 
     public static double kS = 0;
 
@@ -18,10 +20,15 @@ public class kSTuner extends OpMode {
     @Override
     public void init() {
         flywheel.init(hardwareMap);
+        intake.init(hardwareMap);
     }
 
     @Override
     public void loop() {
+        if(gamepad1.x) {
+            intake.setMotorPower(0.6);
+        } else if (gamepad1.y) {intake.setMotorPower(-0.6);} else {intake.stopMotor();}
+
         if (gamepad1.dpadRightWasPressed() && incrementIdx < 4) {
             incrementIdx++;
         } else if (gamepad1.dpadLeftWasPressed() && incrementIdx > 0) {

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
+import com.pedropathing.math.Pose;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,13 +13,13 @@ import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class MecanumDrive {
     public DcMotorEx LFMotor, LBMotor, RFMotor, RBMotor;
-    private GoBildaPinpointDriver odo;
+    public PinpointLocalizer localizer;
 
     public void init(HardwareMap hwmap) {
-        odo = hwmap.get(GoBildaPinpointDriver.class, "Odo");
         LFMotor = hwmap.get(DcMotorEx.class, "LFMotor");
         LBMotor = hwmap.get(DcMotorEx.class, "LBMotor");
         RFMotor = hwmap.get(DcMotorEx.class, "RFMotor");
@@ -31,12 +33,8 @@ public class MecanumDrive {
         RFMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         RBMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        odo.setOffsets(-84, -168, DistanceUnit.MM); // é preciso pegar os offsets do odômetro
-        odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        odo.resetPosAndIMU();
-        Pose2D startingPosition = new Pose2D(DistanceUnit.MM, -923.925, 1601.47, AngleUnit.RADIANS, 0); //offsets de novo.
-        odo.setPosition(startingPosition);
+        localizer = new PinpointLocalizer(hwmap, Constants.localizerConfig);
+        localizer.setPose(new Pose(0, 0, 0));
     }
 
     public void Drive(double forward, double strafe, double rotate) {
@@ -60,8 +58,7 @@ public class MecanumDrive {
 
     public void DriveFieldRelative(double forward, double strafe, double rotate) {
 
-        Pose2D pos = odo.getPosition();
-        double heading = pos.getHeading(AngleUnit.RADIANS);
+        double heading = localizer.pose().heading();
 
         double cosAngle = Math.cos((Math.PI / 2) - heading);
         double sinAngle = Math.sin((Math.PI / 2) - heading);
@@ -81,7 +78,6 @@ public class MecanumDrive {
         LBMotor.setPower(newWheelSpeeds[2]);
         RBMotor.setPower(newWheelSpeeds[3]);
 
-
-        odo.update();
+        localizer.update();
     }
 }
