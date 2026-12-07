@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -12,15 +13,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class MecanumDrive {
-    private DcMotor LFMotor, LBMotor, RFMotor, RBMotor;
+    public DcMotorEx LFMotor, LBMotor, RFMotor, RBMotor;
     private GoBildaPinpointDriver odo;
 
     public void init(HardwareMap hwmap) {
         odo = hwmap.get(GoBildaPinpointDriver.class, "Odo");
-        LFMotor = hwmap.get(DcMotor.class, "LFMotor");
-        LBMotor = hwmap.get(DcMotor.class, "LBMotor");
-        RFMotor = hwmap.get(DcMotor.class, "RFMotor");
-        RBMotor = hwmap.get(DcMotor.class, "RBMotor");
+        LFMotor = hwmap.get(DcMotorEx.class, "LFMotor");
+        LBMotor = hwmap.get(DcMotorEx.class, "LBMotor");
+        RFMotor = hwmap.get(DcMotorEx.class, "RFMotor");
+        RBMotor = hwmap.get(DcMotorEx.class, "RBMotor");
 
         LFMotor.setDirection(DcMotor.Direction.REVERSE);
         LBMotor.setDirection(DcMotorSimple.Direction.REVERSE);

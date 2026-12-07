@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Ramp {
-    DcMotorEx ramp;
+    public DcMotorEx ramp;
 
     public void init(HardwareMap hwmap) {
         ramp = hwmap.get(DcMotorEx.class, "Ramp");

@@ -97,8 +97,12 @@ public class TeleOpMain extends OpMode {
 
 
         telemetry.addData("Modo de direção", fieldRelative ? "Field-Centric" : "Robot-Centric");
-        telemetry.addData("corrente flywheel1", flywheel.m1.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("corrente flywheel2", flywheel.m2.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente LFMotor", drive.LFMotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente LBMotor", drive.LBMotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente RFMotor", drive.RFMotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente RBMotor", drive.RBMotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente intake", intake.intakeMotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("corrente ramp", ramp.ramp.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("Distância (m)", "%.2f", distance);
         telemetry.addData("RPM alvo / atual", "%.0f / %.0f", shooterOn ? rpm : 0, flywheel.getRPM());
         telemetry.update();
