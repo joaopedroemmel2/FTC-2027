@@ -23,7 +23,7 @@ public class ShooterCalibration extends OpMode {
     Limelight limelight = new Limelight();
     Flywheel flywheel = new Flywheel();
 
-    double targetRPM = 2500;
+    double targetRPM = 3100;
     double[] steps = {10, 50, 100, 250};
     int stepIdx = 2;
     List<String> points = new ArrayList<>();

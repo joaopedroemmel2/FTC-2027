@@ -2,14 +2,15 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 
 /**
  * Tabela distância -> RPM com interpolação linear.
- * Valores iniciais estimados; substitua pelos medidos no OpMode "ShooterCalibration".
+ * Valores iniciais estimados pela balística (saída a 55°, alvo = centro da abertura da CELL a ~1,51 m);
+ * substitua pelos medidos no OpMode "ShooterCalibration".
  */
 public class ShooterTable {
 
-    /** Distância horizontal câmera->tag (m), em ordem crescente. */
-    public static double[] DISTANCE_M = {0.75, 1.00, 1.50, 2.00, 2.50, 3.00, 3.50};
+    /** Distância horizontal robô->tag da CELL de cima (m), em ordem crescente. */
+    public static double[] DISTANCE_M = {1.0, 1.2, 1.4, 1.6, 1.8};
     /** RPM do flywheel para cada distância acima. */
-    public static double[] RPM = {1650, 1850, 2200, 2500, 2800, 3050, 3300};
+    public static double[] RPM = {4200, 3300, 3100, 3050, 3050};
 
     /** RPM usado quando não há tag visível. */
     public static double DEFAULT_RPM = 3100;
