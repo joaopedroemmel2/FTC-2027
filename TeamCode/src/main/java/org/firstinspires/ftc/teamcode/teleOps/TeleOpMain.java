@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.mechanisms.Flywheel;
 import org.firstinspires.ftc.teamcode.mechanisms.Limelight;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrive;
 
@@ -12,6 +13,7 @@ public class TeleOpMain extends OpMode {
     double forward, strafe, rotate;
     Limelight limelight;
     MecanumDrive drive;
+    Flywheel flywheel;
     boolean fieldRelative = false;
 
     @Override
@@ -21,6 +23,9 @@ public class TeleOpMain extends OpMode {
 
         drive = new MecanumDrive();
         drive.init(hardwareMap);
+
+        flywheel = new Flywheel();
+        flywheel.init(hardwareMap);
     }
 
     @Override
