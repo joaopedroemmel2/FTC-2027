@@ -1,36 +1,38 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class Limelight {
     Limelight3A limelight;
 
 
-    public void init() {
+    public void init(HardwareMap hwmap) {
 
-        limelight = hardwareMap.get(Limelight3A.class, "Limelight");
+        limelight = hwmap.get(Limelight3A.class, "Limelight");
         limelight.setPollRateHz(100);
+        limelight.pipelineSwitch(0);
         limelight.start();
-
-
     }
 
-    public void getResults(int pipeline) {
-        limelight.pipelineSwitch(pipeline);
-        //Identificação de Apriltag é a Pipeline 0
-        //Identificação de elemento de jogo (Azul) é a Pipeline 1
-        //Identificação de elemento de jogo (Vermelho) é a Pipeline 2
+    public double getDistance() {
         LLResult result = limelight.getLatestResult();
-        if (result != null && result.isValid()) {
-            double tx = result.getTx(); // Distância horizontal
-            double ty = result.getTy(); // Distância vertical
-            double ta = result.getTa(); // O quanto está ocupando a tela
+        if (result == null || !result.isValid() || result.getStaleness() > 100) {
+            return Double.NaN;
         }
 
+        LLResultTypes.FiducialResult best = null;
+        for (LLResultTypes.FiducialResult t : result.getFiducialResults()) {
+            if (best == null || t.getTargetArea() > best.getTargetArea()) best = t;
+        }
+        if (best == null) return Double.NaN;
 
-
+        Position p = best.getCameraPoseTargetSpace().getPosition().toUnit(DistanceUnit.METER);
+        double d = Math.hypot(p.x, p.z);
+        return d > 0 ? d : Double.NaN;
 
     }
 }

@@ -19,7 +19,7 @@ public class TeleOpMain extends OpMode {
     @Override
     public void init() {
         limelight = new Limelight();
-        limelight.init();
+        limelight.init(hardwareMap);
 
         drive = new MecanumDrive();
         drive.init(hardwareMap);
@@ -30,10 +30,9 @@ public class TeleOpMain extends OpMode {
 
     @Override
     public void loop() {
-        forward = gamepad1.left_stick_y;
+        forward = -gamepad1.left_stick_y;
         strafe = gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
-
         drive.Drive(forward, strafe, rotate);
 
         if (gamepad1.dpadDownWasPressed()) {
