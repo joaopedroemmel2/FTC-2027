@@ -22,6 +22,7 @@ public class TeleOpMain extends OpMode {
     RampS ramps;
     boolean fieldRelative = false;
     boolean shooterOn = false;
+    boolean telemetryOn = false;
 
     @Override
     public void init() {
@@ -93,9 +94,20 @@ public class TeleOpMain extends OpMode {
         } else if (gamepad1.dpadRightWasPressed()) {
             ramps.setPower(0.6);
         }
+        //Telemetria
+        if (gamepad1.xWasPressed()) {
+            telemetryOn = !telemetryOn;
+        }
+        if (telemetryOn) {
+            telemetry(distance, rpm);
+        } else {
+            telemetry.addLine("Telemetria desligada (X liga)");
+        }
 
 
+    }
 
+    public void telemetry(double distance, double rpm) {
         telemetry.addData("Modo de direção", fieldRelative ? "Field-Centric" : "Robot-Centric");
         telemetry.addData("corrente LFMotor", drive.LFMotor.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("corrente LBMotor", drive.LBMotor.getCurrent(CurrentUnit.AMPS));
